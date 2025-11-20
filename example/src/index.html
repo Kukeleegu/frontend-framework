@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Todo App - Dot.js Framework Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .todo-app {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .todo-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .todo-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .todo-input button {
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .todo-input button:hover {
+            background: #0056b3;
+        }
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            gap: 10px;
+        }
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+        .todo-item.completed {
+            opacity: 0.6;
+        }
+        .todo-item.completed .todo-text {
+            text-decoration: line-through;
+        }
+        .todo-text {
+            flex: 1;
+        }
+        .todo-item button {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        .complete-btn {
+            background: #28a745;
+            color: white;
+        }
+        .complete-btn:hover {
+            background: #218838;
+        }
+        .stats {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script type="module">
+        import { h, mount, useState } from '../../framework/src/core.js';
+
+        // Todo App Component - following React patterns
+        function TodoApp() {
+            // State management - just like React hooks!
+            //stores list of todos
+            const [todos, setTodos] = useState([]);
+            //stores the current input field value
+            const [newTodo, setNewTodo] = useState('');
+            
+            // Event handlers - same as you'd write in React
+            const addTodo = () => {
+                if (newTodo().trim()) {
+                    //this is an object that is added to the todos array
+                    const todo = {
+                        id: Date.now(),
+                        text: newTodo().trim(),
+                        completed: false
+                    };
+                    setTodos([...todos(), todo]);
+                    setNewTodo(''); // Clear input after adding
+                }
+            };
+            
+            const toggleTodo = (id) => {
+                setTodos(todos().map(todo => 
+                    todo.id === id ? { ...todo, completed: !todo.completed } : todo
+                ));
+            };
+            
+            const deleteTodo = (id) => {
+                setTodos(todos().filter(todo => todo.id !== id));
+            };
+            
+            const handleKeyPress = (e) => {
+                if (e.key === 'Enter') {
+                    addTodo();
+                }
+            };
+            
+            // Helper components
+            function TodoInput() {
+                return h('div', { className: 'todo-input' },
+                    h('input', {
+                        type: 'text',
+                        placeholder: 'Add a new todo...',
+                        value: newTodo(), // Controlled input
+                        onInput: (e) => setNewTodo(e.target.value),
+                        onKeyPress: handleKeyPress
+                    }),
+                    h('button', { 
+                        onClick: addTodo
+                    }, 'Add Todo')
+                );
+            }
+            
+            function TodoItem({ todo }) {
+                return h('div', { 
+                    className: `todo-item ${todo.completed ? 'completed' : ''}` 
+                },
+                    h('button', {
+                        className: 'complete-btn',
+                        onClick: () => toggleTodo(todo.id)
+                    }, todo.completed ? '✓' : '○'),
+                    h('span', { className: 'todo-text' }, todo.text),
+                    h('button', {
+                        className: 'delete-btn',
+                        onClick: () => deleteTodo(todo.id)
+                    }, '×')
+                );
+            }
+            
+            function TodoList() {
+                return h('div', { className: 'todo-list' },
+                    ...todos().map(todo => TodoItem({ todo }))
+                );
+            }
+            
+            function TodoStats() {
+                const allTodos = todos();
+                const completed = allTodos.filter(todo => todo.completed).length;
+                const total = allTodos.length;
+                
+                return h('div', { className: 'stats' },
+                    h('p', {}, `Total todos: ${total}`),
+                    h('p', {}, `Completed: ${completed}`),
+                    h('p', {}, `Remaining: ${total - completed}`)
+                );
+            }
+            
+            // Main render - like React's return statement
+            return h('div', { className: 'todo-app' },
+                h('h1', {}, 'Todo App - Dot.js Framework'),
+                h('p', {}, 'A React-like todo app showcasing proper state management and component composition'),
+                TodoInput(),
+                TodoList(),
+                TodoStats()
+            );
+        }
+
+        // Mount the app - like ReactDOM.render()
+        mount(TodoApp, document.getElementById('app'));
+    </script>
+</body>
+</html> 

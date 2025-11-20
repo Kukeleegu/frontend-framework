@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persistent State Test - Dot.js Framework</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        input, button {
+            margin: 5px;
+            padding: 8px;
+        }
+        .counter {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script type="module">
+        import { h, mount, useState, useLocalState, useSessionState } from './framework/src/core.js';
+
+        function PersistentStateTest() {
+            // Regular state (lost on refresh)
+            const [count, setCount] = useState(0);
+            
+            // localStorage state (persists across browser sessions)
+            const [persistentCount, setPersistentCount] = useLocalState('persistent-count', 0);
+            
+            // sessionStorage state (persists within browser session)
+            const [sessionCount, setSessionCount] = useSessionState('session-count', 0);
+            
+            // Text inputs to test string persistence
+            const [persistentText, setPersistentText] = useLocalState('persistent-text', '');
+            const [sessionText, setSessionText] = useSessionState('session-text', '');
+
+            return h('div', {},
+                h('h1', {}, 'Persistent State Test'),
+                
+                h('div', { className: 'section' },
+                    h('h2', {}, 'Regular State (Lost on Refresh)'),
+                    h('div', { className: 'counter' }, `Count: ${count()}`),
+                    h('button', { onClick: () => setCount(count() + 1) }, '+1'),
+                    h('button', { onClick: () => setCount(count() - 1) }, '-1'),
+                    h('button', { onClick: () => setCount(0) }, 'Reset')
+                ),
+                
+                h('div', { className: 'section' },
+                    h('h2', {}, 'localStorage State (Persists Forever)'),
+                    h('div', { className: 'counter' }, `Persistent Count: ${persistentCount()}`),
+                    h('button', { onClick: () => setPersistentCount(persistentCount() + 1) }, '+1'),
+                    h('button', { onClick: () => setPersistentCount(persistentCount() - 1) }, '-1'),
+                    h('button', { onClick: () => setPersistentCount(0) }, 'Reset'),
+                    h('br', {}),
+                    h('input', {
+                        type: 'text',
+                        value: persistentText(),
+                        onInput: (e) => setPersistentText(e.target.value),
+                        placeholder: 'Type something (persists forever)',
+                        id: 'persistent-text-input'
+                    })
+                ),
+                
+                h('div', { className: 'section' },
+                    h('h2', {}, 'sessionStorage State (Persists This Session)'),
+                    h('div', { className: 'counter' }, `Session Count: ${sessionCount()}`),
+                    h('button', { onClick: () => setSessionCount(sessionCount() + 1) }, '+1'),
+                    h('button', { onClick: () => setSessionCount(sessionCount() - 1) }, '-1'),
+                    h('button', { onClick: () => setSessionCount(0) }, 'Reset'),
+                    h('br', {}),
+                    h('input', {
+                        type: 'text',
+                        value: sessionText(),
+                        onInput: (e) => setSessionText(e.target.value),
+                        placeholder: 'Type something (persists this session)',
+                        id: 'session-text-input'
+                    })
+                ),
+                
+                h('div', { className: 'section' },
+                    h('h3', {}, 'Instructions:'),
+                    h('ul', {},
+                        h('li', {}, 'Interact with the counters and text fields above'),
+                        h('li', {}, 'Refresh the page - regular state will reset, but persistent states will remain'),
+                        h('li', {}, 'localStorage data persists even after closing the browser'),
+                        h('li', {}, 'sessionStorage data persists only until you close the browser tab')
+                    )
+                )
+            );
+        }
+
+        // Mount the app
+        mount(PersistentStateTest, document.getElementById('app'));
+    </script>
+</body>
+</html>
